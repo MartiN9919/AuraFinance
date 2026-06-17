@@ -3,6 +3,7 @@
 AuraFinance is a sleek, modern, single-page application (SPA) designed to help individuals monitor their financial health, manage budgets, track transactions, and fund their savings goals in real-time. Built with a Flask backend, SQLite database, and vanilla CSS/JS styling, the project balances rich aesthetics (glassmorphism, subtle glows) with reliable analytics.
 
 ---
+<img width="974" height="536" alt="image" src="https://github.com/user-attachments/assets/44c82a8c-3231-441d-aff7-8335b60b4103" />
 
 ## ✨ Features
 

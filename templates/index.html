@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraFinance — Premium Personal Finance & Budget Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Background Gradient Glows -->
+    <div class="glow-bg glow-primary"></div>
+    <div class="glow-bg glow-secondary"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                </div>
+                <h2>AuraFinance</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-tab="transactions">
+                    <i class="fa-solid fa-list-check"></i> Transactions
+                </a>
+                <a href="#" class="nav-item" data-tab="budgets">
+                    <i class="fa-solid fa-bullseye"></i> Budgets
+                </a>
+                <a href="#" class="nav-item" data-tab="savings-goals">
+                    <i class="fa-solid fa-piggy-bank"></i> Savings Goals
+                </a>
+            </nav>
+            <div class="user-profile">
+                <div class="profile-avatar">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Felix" alt="Avatar">
+                </div>
+                <div class="profile-info">
+                    <span class="profile-name">Alex Malan</span>
+                    <span class="profile-role">Premium Member</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-title">
+                    <h1 id="main-title">Financial Dashboard</h1>
+                    <p class="subtitle" id="main-subtitle">Real-time breakdown of your capital & budgets</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary btn-glow" id="header-action-btn">
+                        <i class="fa-solid fa-plus"></i> Add Transaction
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD -->
+            <div class="tab-content" id="tab-dashboard">
+                <!-- Stats grid -->
+                <section class="stats-grid">
+                    <!-- Card 1: Balance -->
+                    <div class="stat-card card-glow-green">
+                        <div class="stat-header">
+                            <span class="stat-title">Net Balance</span>
+                            <div class="stat-icon icon-green">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="stat-balance">$0.00</div>
+                        <div class="stat-footer">
+                            <span class="text-green"><i class="fa-solid fa-arrow-trend-up"></i> Active growth</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Income -->
+                    <div class="stat-card card-glow-blue">
+                        <div class="stat-header">
+                            <span class="stat-title">Monthly Income</span>
+                            <div class="stat-icon icon-blue">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="stat-income">$0.00</div>
+                        <div class="stat-footer">
+                            <span class="text-muted">Current month total</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Expenses -->
+                    <div class="stat-card card-glow-pink">
+                        <div class="stat-header">
+                            <span class="stat-title">Monthly Expenses</span>
+                            <div class="stat-icon icon-pink">
+                                <i class="fa-solid fa-arrow-down-left-and-arrow-up-right-to-center"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="stat-expense">$0.00</div>
+                        <div class="stat-footer" id="expense-alert-text">
+                            <span class="text-muted">Current month expenses</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Savings Rate -->
+                    <div class="stat-card card-glow-purple">
+                        <div class="stat-header">
+                            <span class="stat-title">Savings Rate</span>
+                            <div class="stat-icon icon-purple">
+                                <i class="fa-solid fa-piggy-bank"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="stat-savings-rate">0%</div>
+                        <div class="stat-footer">
+                            <div class="progress-bar-small">
+                                <div class="progress-bar-small-fill" id="savings-rate-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Section -->
+                <section class="charts-section">
+                    <div class="grid-2col">
+                        <div class="glass-card chart-card">
+                            <h3>Income vs. Expenses Trend</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="glass-card chart-card">
+                            <h3>Category Breakdown</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dashboard Details Snapshots -->
+                <section class="details-section grid-2col-main">
+                    <!-- Recent Transactions Snapshot -->
+                    <div class="glass-card transactions-card">
+                        <div class="card-header">
+                            <h3>Recent Activity</h3>
+                            <a href="#" class="view-all-link" id="dash-view-all-transactions">View All <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                        <div class="table-container">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th class="text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-transaction-list-body">
+                                    <!-- Dynamic snapshot -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Budgets Snapshot -->
+                    <div class="glass-card budgets-card">
+                        <div class="card-header">
+                            <h3>Budgets Preview</h3>
+                            <a href="#" class="view-all-link" id="dash-manage-budgets">Manage <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                        <div class="budget-list" id="dash-budget-list-container">
+                            <!-- Dynamic budgets snapshot -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 2: TRANSACTIONS -->
+            <div class="tab-content hidden" id="tab-transactions">
+                <div class="glass-card full-width-card">
+                    <div class="card-header">
+                        <h3>Transaction History</h3>
+                        <div class="export-controls">
+                            <button class="btn btn-secondary btn-small" id="export-csv-btn">
+                                <i class="fa-solid fa-file-csv"></i> Export CSV
+                            </button>
+                            <button class="btn btn-secondary btn-small" id="export-json-btn">
+                                <i class="fa-solid fa-code"></i> Export JSON
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced Filters -->
+                    <div class="advanced-filters">
+                        <div class="filter-row">
+                            <div class="filter-group search-box">
+                                <label for="tx-search">Search</label>
+                                <div class="input-with-icon">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="tx-search" placeholder="Description or Category...">
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <label for="tx-filter-type">Type</label>
+                                <select id="tx-filter-type">
+                                    <option value="all">All Types</option>
+                                    <option value="income">Income</option>
+                                    <option value="expense">Expense</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="tx-filter-category">Category</label>
+                                <select id="tx-filter-category">
+                                    <option value="all">All Categories</option>
+                                    <option value="Housing">Housing</option>
+                                    <option value="Groceries">Groceries</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                    <option value="Transport">Transport</option>
+                                    <option value="Utilities">Utilities</option>
+                                    <option value="Dining Out">Dining Out</option>
+                                    <option value="Salary">Salary</option>
+                                    <option value="Freelance">Freelance</option>
+                                    <option value="Investments">Investments</option>
+                                    <option value="Other Expense">Other Expense</option>
+                                    <option value="Other Income">Other Income</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="tx-start-date">Start Date</label>
+                                <input type="date" id="tx-start-date">
+                            </div>
+                            <div class="filter-group">
+                                <label for="tx-end-date">End Date</label>
+                                <input type="date" id="tx-end-date">
+                            </div>
+                            <div class="filter-group align-self-end">
+                                <button class="btn btn-secondary btn-small" id="clear-filters-btn">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container full-height-table">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th class="text-right">Amount</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="full-transaction-list-body">
+                                <!-- Dynamic complete transaction list -->
+                            </tbody>
+                        </table>
+                        <div id="tx-no-transactions" class="empty-state hidden">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <p>No transactions found matching the filter criteria.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: BUDGETS -->
+            <div class="tab-content hidden" id="tab-budgets">
+                <div class="grid-2col-main">
+                    <!-- Budgets Breakdown Card -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3>Category Budgets</h3>
+                            <button class="btn btn-primary btn-small" id="open-budget-modal-btn">
+                                <i class="fa-solid fa-sliders"></i> Edit Budgets
+                            </button>
+                        </div>
+                        <div class="budget-detailed-list" id="full-budget-list-container">
+                            <!-- Dynamic budget list -->
+                        </div>
+                    </div>
+
+                    <!-- Budget Recommendation / Status Card -->
+                    <div class="glass-card budget-advisor-card">
+                        <h3>Monthly Budget Analysis</h3>
+                        <div class="advisor-content" id="budget-advisor-content">
+                            <!-- Dynamic text based on current spending -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: SAVINGS GOALS -->
+            <div class="tab-content hidden" id="tab-savings-goals">
+                <div class="goals-header-actions mb-4">
+                    <h3>Manage Your Financial Goals</h3>
+                    <p class="text-secondary">Keep track of your milestones and target dates</p>
+                </div>
+                
+                <div class="goals-grid" id="goals-list-container">
+                    <!-- Dynamic savings goals cards -->
+                </div>
+                
+                <div id="goals-empty-state" class="empty-state hidden">
+                    <i class="fa-solid fa-piggy-bank"></i>
+                    <p>No savings goals configured yet. Start tracking your dreams today!</p>
+                    <button class="btn btn-primary btn-small mt-3" id="empty-state-add-goal-btn">
+                        <i class="fa-solid fa-plus"></i> Create First Goal
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Transaction Modal -->
+    <div class="modal-backdrop" id="transaction-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="transaction-modal-title">Add Transaction</h2>
+                <button class="modal-close" id="close-transaction-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label>Transaction Type</label>
+                    <div class="radio-toggle">
+                        <input type="radio" id="type-expense" name="type" value="expense" checked>
+                        <label for="type-expense" class="toggle-btn text-pink"><i class="fa-solid fa-arrow-down-long"></i> Expense</label>
+                        
+                        <input type="radio" id="type-income" name="type" value="income">
+                        <label for="type-income" class="toggle-btn text-green"><i class="fa-solid fa-arrow-up-long"></i> Income</label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="amount">Amount ($)</label>
+                        <input type="number" id="amount" step="0.01" required placeholder="0.00" min="0.01">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="" disabled selected>Select a category</option>
+                        <!-- Expenses Option Group -->
+                        <optgroup label="Expense Categories" id="optgroup-expenses">
+                            <option value="Housing">Housing</option>
+                            <option value="Groceries">Groceries</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Dining Out">Dining Out</option>
+                            <option value="Other Expense">Other Expense</option>
+                        </optgroup>
+                        <!-- Income Option Group -->
+                        <optgroup label="Income Categories" id="optgroup-income">
+                            <option value="Salary">Salary</option>
+                            <option value="Freelance">Freelance</option>
+                            <option value="Investments">Investments</option>
+                            <option value="Other Income">Other Income</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description (Optional)</label>
+                    <input type="text" id="description" placeholder="e.g. Weekly supermarket trip">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-glow mt-4" id="transaction-submit-btn">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Manage Budgets Modal -->
+    <div class="modal-backdrop" id="budget-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Manage Category Budgets</h2>
+                <button class="modal-close" id="close-budget-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="budget-form">
+                <div class="form-group">
+                    <label for="budget-category">Category</label>
+                    <select id="budget-category" required>
+                        <option value="Housing">Housing</option>
+                        <option value="Groceries">Groceries</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Dining Out">Dining Out</option>
+                        <option value="Other Expense">Other Expense</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="budget-limit">Monthly Limit ($)</label>
+                    <input type="number" id="budget-limit" step="1" required placeholder="1000" min="0">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-glow mt-4">Update Budget Limit</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Savings Goal Modal -->
+    <div class="modal-backdrop" id="goal-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="goal-modal-title">Add Savings Goal</h2>
+                <button class="modal-close" id="close-goal-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="goal-form">
+                <div class="form-group">
+                    <label for="goal-name">Goal Name</label>
+                    <input type="text" id="goal-name" required placeholder="e.g. Vacation Fund">
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="goal-target">Target Amount ($)</label>
+                        <input type="number" id="goal-target" step="1" required placeholder="5000" min="1">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="goal-current">Current Amount ($)</label>
+                        <input type="number" id="goal-current" step="1" placeholder="0" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="goal-date">Target Date</label>
+                    <input type="date" id="goal-date" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-glow mt-4" id="goal-submit-btn">Save Savings Goal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
